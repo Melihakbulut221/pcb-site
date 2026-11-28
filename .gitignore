@@ -15,3 +15,4 @@ video/__pycache__/
 
 # Video tooling stays local (absolute paths, large caches)
 video/
+.deploy.env

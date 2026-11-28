@@ -6,7 +6,8 @@
     "export": "python3 tools/export_kicad.py",
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "deploy": "bash tools/deploy.sh"
   },
   "dependencies": {
     "astro": "^7.4.13"

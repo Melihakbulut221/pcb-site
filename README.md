@@ -14,8 +14,7 @@ fabrication files. Built with Astro, deployed to GitHub Pages.
 4. Write `projects/<slug>/project.md`. Copy `projects/vrm-48v-1v/project.md` and
    change it; the fields are checked in `src/content.config.ts`. The text below
    the front matter becomes the "Design notes" tab.
-5. Push to `main`. The workflow exports the KiCad files, builds the site and
-   deploys it.
+5. Commit, push to `main` and run `tools/deploy.sh` (see Deploy).
 
 Board size, stack-up, part count, vias, nets and the DRC/ERC/parity results are
 read from the KiCad files; you never type them.
@@ -29,7 +28,7 @@ npm run dev
 ```
 
 `tools/export_kicad.py <slug>` exports one project only. Generated files go to
-`public/p/` and are not committed; CI makes them again on every push.
+`public/p/` and are not committed; the deploy script makes them again.
 
 ## Change the name and links
 
@@ -39,5 +38,29 @@ GitHub/LinkedIn links. Colours and fonts are at the top of
 
 ## Deploy
 
-In the GitHub repository settings, set Pages → Source to "GitHub Actions".
-The workflow in `.github/workflows/site.yml` does the rest.
+```bash
+tools/deploy.sh          # or: npm run deploy
+```
+
+The script exports every KiCad project, builds the site for
+`https://<owner>.github.io/<repo>/` (read from the `origin` remote) and
+force-pushes `dist/` to the `gh-pages` branch. In the repository settings,
+Pages → Source is "Deploy from a branch", branch `gh-pages`, folder `/`.
+`SKIP_EXPORT=1 tools/deploy.sh` reuses the files already in `public/p/`.
+
+Paths that differ per machine go in `.deploy.env` at the repository root
+(git-ignored):
+
+```bash
+KICAD_CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
+PYTHON=/path/to/python3        # needs Pillow
+PATH=/path/to/node/bin:$PATH   # only if node is not on PATH
+```
+
+### Optional: build on GitHub instead
+
+`tools/github-actions/site.yml` does the same in GitHub Actions (export in the
+`kicad/kicad:10.0` container, build, deploy). To use it, move it to
+`.github/workflows/site.yml` and set Pages → Source to "GitHub Actions".
+Pushing a workflow file needs a token with the `workflow` scope
+(`gh auth refresh -h github.com -s workflow`). It has not been run yet.
