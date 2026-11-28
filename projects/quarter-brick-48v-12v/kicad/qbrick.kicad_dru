@@ -1,0 +1,4 @@
+(version 1)
+(rule "primary-secondary isolation (basic, 2 kV DC)"
+  (condition "A.NetClass == 'PRI' && B.NetClass == 'SEC'")
+  (constraint clearance (min 0.99)))

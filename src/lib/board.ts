@@ -6,7 +6,7 @@ export interface Board {
   width_mm: number; height_mm: number; thickness_mm: number | null;
   copper_layers: { name: string; thickness_um: number | null }[];
   vias: number; nets: number; parts: Part[];
-  checks: { drc: number | null; erc: number | null; parity: number | null };
+  checks: { drc: number | null; erc: number | null; parity: number | null; unrouted?: number | null };
   files: Record<string, number>; source: string; kicad_version: string;
 }
 

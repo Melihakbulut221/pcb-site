@@ -1,0 +1,285 @@
+(footprint "L_Coilcraft_LPS3314"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SMD Inductor, 3.3x3.3x1.4mm, Coilcraft LPS3314, https://www.coilcraft.com/pdfs/lps3314.pdf")
+	(tags "L Coilcraft LPS3314")
+	(property "Reference" "L3"
+		(at 0 -3 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "c7ca78d8-6949-489d-b17e-20244c6f9dd3")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "47u"
+		(at 0 3 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "442262cf-e144-4e53-ab32-e891a3367767")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "71292483-7b49-457e-81a1-a6f9d7b20b69")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "6bdcafb7-8687-42e2-a106-d8e6edad711e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -2.1 -1.51)
+		(end -2.1 1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b36b9cac-3c7b-4209-bf0d-c32fe016c25c")
+	)
+	(fp_line
+		(start -1.51 -2.1)
+		(end -2.1 -1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "17085c97-f80c-447b-89dd-c7af8bcd6cb9")
+	)
+	(fp_line
+		(start -1.51 -2.1)
+		(end 1.51 -2.1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "c1201647-53e8-48d4-8461-a38da0900c56")
+	)
+	(fp_line
+		(start -1.51 2.1)
+		(end -2.1 1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "ea7eb93f-fb39-4605-81e6-e0cbedc72af6")
+	)
+	(fp_line
+		(start -1.51 2.1)
+		(end 1.51 2.1)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "90b3a9b9-0d43-4fa1-8a82-09be7b129368")
+	)
+	(fp_line
+		(start 1.51 -2.1)
+		(end 2.1 -1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "1fd0d09b-8a88-4655-835f-9151148e6342")
+	)
+	(fp_line
+		(start 1.51 2.1)
+		(end 2.1 1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "d5392856-405d-4a96-8a43-e42892bd96e1")
+	)
+	(fp_line
+		(start 2.1 -1.51)
+		(end 2.1 1.51)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "10bc57e2-58f1-48bb-96e0-f3a0aeb6d5d4")
+	)
+	(fp_line
+		(start -1.65 -0.95)
+		(end -0.95 -1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7d45074f-5c94-4337-abc0-8626fa4ef1dd")
+	)
+	(fp_line
+		(start -1.65 0.95)
+		(end -1.65 -0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "979570ca-4775-469d-b090-61e090a873d5")
+	)
+	(fp_line
+		(start -1.65 0.95)
+		(end -0.95 1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a89cad38-5536-41d9-8ec0-b49ff610a972")
+	)
+	(fp_line
+		(start -0.95 -1.65)
+		(end 0.95 -1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "85b41e9c-0635-43b0-a1b4-843b3108024f")
+	)
+	(fp_line
+		(start 0.95 -1.65)
+		(end 1.65 -0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "a84f12c6-2091-4bb5-97e9-aa9d4fbce3d3")
+	)
+	(fp_line
+		(start 0.95 1.65)
+		(end -0.95 1.65)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "751ca1d9-788c-4a96-b8c9-21324ce22d6a")
+	)
+	(fp_line
+		(start 0.95 1.65)
+		(end 1.65 0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "87c4a28c-2335-4104-be7f-80e78acc8645")
+	)
+	(fp_line
+		(start 1.65 -0.95)
+		(end 1.65 0.95)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "2c944592-fe24-47a6-9ac4-000b04d62ca3")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "94491bf4-5910-40b5-91b1-fc4089f91840")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd custom
+		(at -1.55 0)
+		(size 0.6 0.881)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(zone_connect 2)
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy 0.75 -0.885) (xy 0.3 -0.4405) (xy 0.3 0.4405) (xy 0.75 0.885) (xy 0.75 1.85) (xy 0.225 1.85)
+					(xy -0.3 1.325) (xy -0.3 -1.325) (xy 0.225 -1.85) (xy 0.75 -1.85)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "8676d8e6-c15a-4cac-8da5-94bed10e37eb")
+	)
+	(pad "2" smd custom
+		(at 1.55 0 180)
+		(size 0.6 0.881)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(zone_connect 2)
+		(options
+			(clearance outline)
+			(anchor rect)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy 0.75 -0.885) (xy 0.3 -0.4405) (xy 0.3 0.4405) (xy 0.75 0.885) (xy 0.75 1.85) (xy 0.225 1.85)
+					(xy -0.3 1.325) (xy -0.3 -1.325) (xy 0.225 -1.85) (xy 0.75 -1.85)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "59db728c-d1d0-4183-9ba9-a09b34e50d94")
+	)
+	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_LPS3314.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

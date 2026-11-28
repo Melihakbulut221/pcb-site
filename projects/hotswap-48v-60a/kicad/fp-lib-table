@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "hs")(type "KiCad")(uri "${KIPRJMOD}/hs.pretty")(options "")(descr "bu kartin ayak izleri"))
+)

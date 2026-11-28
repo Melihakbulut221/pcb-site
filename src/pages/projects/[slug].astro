@@ -72,6 +72,7 @@ const layerData = layers.map((l, i) => ({
       </div>
       <div class="status">
         {checks && <span class={`pill ${checksOk ? 'ok' : 'warn'}`}>{checkLabel} {checksOk ? 'errors' : 'violations'}</span>}
+        {checks?.unrouted ? <span class="pill warn">{checks.unrouted} connections not routed yet</span> : null}
         <span class="pill warn">{d.status}</span>
       </div>
       <h1>{d.title}</h1>

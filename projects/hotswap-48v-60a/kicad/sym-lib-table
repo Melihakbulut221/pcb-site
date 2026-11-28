@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "hs")(type "KiCad")(uri "${KIPRJMOD}/hs.kicad_sym")(options "")(descr "bu projenin kutu sembolleri"))
+)

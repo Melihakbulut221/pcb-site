@@ -1,0 +1,335 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {
+        "max_error": 0.005,
+        "min_clearance": 0.15,
+        "min_connection": 0.0,
+        "min_copper_edge_clearance": 0.3,
+        "min_groove_width": 0.0,
+        "min_hole_clearance": 0.15,
+        "min_hole_to_hole": 0.25,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1,
+        "min_resolved_spokes": 1,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.5,
+        "min_text_thickness": 0.05,
+        "min_through_hole_diameter": 0.2,
+        "min_track_width": 0.1,
+        "min_via_annular_width": 0.1,
+        "min_via_diameter": 0.45,
+        "solder_mask_to_copper_clearance": 0.0,
+        "use_height_for_length_calcs": true
+      },
+      "rule_severities": {
+        "courtyards_overlap": "warning",
+        "lib_footprint_mismatch": "ignore",
+        "lib_footprint_issues": "ignore",
+        "silk_overlap": "ignore",
+        "silk_over_copper": "ignore",
+        "silk_edge_clearance": "ignore"
+      },
+      "track_widths": [],
+      "via_dimensions": []
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "qbrick.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PRI",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "SEC",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "SEC",
+        "pattern": "BSTS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "ENS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "FBS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "G1"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "G1R"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "G2"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "G2R"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "LXS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "PGDS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "RONS"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "S5V"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "SEC1"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "SEC2"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "SGND"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "SRA_S"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "SRB_S"
+      },
+      {
+        "netclass": "SEC",
+        "pattern": "VOUT"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "BOOT0"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "BSTP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "CRL"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "FBP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "HBA"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "HBB"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "HIA"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "HIB"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "IREF"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "ISNS"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "LIA"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "LIB"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "LXP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "NRST"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "NTC"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "ONOFF"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "ONOFF_IN"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "P3V3"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "P5V"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PGDP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PGND"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PRI_1"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PRI_2"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PRI_3"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PRI_A"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "PRI_L"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "RONP"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SRA_P"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SRB_P"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SWA"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SWB"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SWC"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SWCLK"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "SWDIO"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "VBR"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "PRI",
+        "pattern": "VSNS"
+      }
+    ]
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [],
+  "text_variables": {}
+}

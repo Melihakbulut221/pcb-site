@@ -232,14 +232,15 @@ def export_fab(pcb, copper, dest, tmp):
 
 
 def check_counts(pcb, sch, tmp):
-    """Violation counts from DRC (with schematic parity) and ERC; None if a check could not run."""
-    out = {"drc": None, "erc": None, "parity": None}
+    """Violation counts from DRC (with schematic parity) and ERC, and unrouted connections; None if a check could not run."""
+    out = {"drc": None, "erc": None, "parity": None, "unrouted": None}
     rep = tmp / "drc.json"
     args = ["pcb", "drc", "--format", "json", "--severity-error"] + (["--schematic-parity"] if sch else [])
     cli(*args, "-o", rep, pcb, check=False)
     if rep.exists():
         d = json.loads(rep.read_text())
-        out["drc"] = len(d.get("violations", [])) + len(d.get("unconnected_items", []))
+        out["drc"] = len(d.get("violations", []))
+        out["unrouted"] = len(d.get("unconnected_items", []))     # connections still to route, shown apart
         if sch:
             out["parity"] = len(d.get("schematic_parity", []))
     if sch:
