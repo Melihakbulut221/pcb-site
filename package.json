@@ -1,0 +1,14 @@
+{
+  "name": "pcb-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "export": "python3 tools/export_kicad.py",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}

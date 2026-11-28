@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+public/p/
+*.kicad_prl
+*-backups/
+.DS_Store
+video/film/
+video/film_short/
+video/tts_cache/
+video/shots/
+video/snap*/
+video/*.mp4
+video/__pycache__/
+
+# Video tooling stays local (absolute paths, large caches)
+video/

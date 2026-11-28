@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+import { url } from '../lib/paths';
+
+interface Props { title?: string; description?: string; image?: string; nav?: 'projects' | 'about'; }
+const { title, description = site.intro, image, nav } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(url(image), Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  </head>
+  <body>
+    <header class="site"><div class="wrap">
+      <a class="brand" href={url('/')}><i aria-hidden="true"></i>{site.name}</a>
+      <nav class="top" aria-label="Main">
+        <a href={url('/')} aria-current={nav === 'projects' ? 'page' : undefined}>Projects</a>
+        <a href={url('about/')} aria-current={nav === 'about' ? 'page' : undefined}>About</a>
+      </nav>
+    </div></header>
+    <main><slot /></main>
+    <footer class="site"><div class="wrap">
+      <span>Hardware by {site.author}. {site.license}</span>
+      <span>
+        {site.links.github && <a href={site.links.github}>GitHub</a>}
+        {site.links.linkedin && <> · <a href={site.links.linkedin}>LinkedIn</a></>}
+      </span>
+    </div></footer>
+  </body>
+</html>

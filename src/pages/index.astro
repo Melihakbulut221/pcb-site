@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { url } from '../lib/paths';
+import { loadBoard } from '../lib/board';
+
+const projects = (await getCollection('projects')).sort((a, b) => +b.data.date - +a.data.date);
+const cards = projects.map((p) => {
+  const board = loadBoard(p.id);
+  const cover = p.data.cover ? `p/${p.id}/${p.data.cover}` : board ? `p/${p.id}/top.jpg` : null;
+  const facts = board ? [`${board.copper_layers.length} layers`, ...(p.data.rev ? [`rev ${p.data.rev}`] : [])] : [];
+  return { p, cover, facts };
+});
+const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
+---
+<Base nav="projects" image={cards[0]?.cover ?? undefined}>
+  <section class="wrap hero">
+    <span class="label">Power electronics · SI/PI · Silicon</span>
+    <h1>{site.tagline}</h1>
+    <p class="lede">{site.intro}</p>
+  </section>
+  <section class="wrap">
+    {tags.length > 1 && (
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button class="chip" data-f="" aria-pressed="true">All</button>
+        {tags.map((t) => <button class="chip" data-f={t} aria-pressed="false">{t}</button>)}
+      </div>
+    )}
+    <div class="grid" id="cards">
+      {cards.map(({ p, cover, facts }) => (
+        <a class="card" href={url(`projects/${p.id}/`)} data-tags={p.data.tags.join('|')}>
+          <div class="thumb">{cover && <img src={url(cover)} alt={`${p.data.title}, board render`} loading="lazy" />}</div>
+          <div class="body">
+            <div class="meta">
+              {p.data.tags.map((t) => <span class="tag">{t}</span>)}
+              {facts.map((f) => <span class="tag gray">{f}</span>)}
+            </div>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.summary}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap pipeline">
+    <span class="label">How a board gets onto this site</span>
+    <div class="steps">
+      <div class="step"><b>1 · KiCad folder</b><p>One folder per project with the board, schematic and a short <span class="mono">project.md</span>.</p></div>
+      <div class="step"><b>2 · Export</b><p><span class="mono">kicad-cli</span> runs DRC and ERC, renders both sides, plots every copper layer and writes Gerbers, BOM, PDF and a 3D model.</p></div>
+      <div class="step"><b>3 · Build</b><p>Astro turns each folder into a page with the board viewer, layers, results and files.</p></div>
+      <div class="step"><b>4 · Publish</b><p>GitHub Actions does steps 2 to 4 on every push and deploys to GitHub Pages.</p></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      const f = c.dataset.f ?? '';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      document.querySelectorAll<HTMLElement>('#cards .card').forEach((card) => {
+        card.hidden = !!f && !(card.dataset.tags ?? '').split('|').includes(f);
+      });
+    }),
+  );
+</script>

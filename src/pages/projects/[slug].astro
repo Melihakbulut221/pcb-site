@@ -1,0 +1,347 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/paths';
+import { loadBoard, fileSize } from '../../lib/board';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const slug = entry.id;
+const board = loadBoard(slug);
+const { Content } = await render(entry);
+const asset = (f: string) => url(`p/${slug}/${f}`);
+
+const layers = board?.copper_layers ?? [];
+const outer = layers.filter((l, i) => i === 0 || i === layers.length - 1).map((l) => l.thickness_um);
+const inner = layers.slice(1, -1).map((l) => l.thickness_um);
+const cuText = [outer[0] && `${outer[0]} µm outer`, inner[0] && `${inner[0]} µm inner`].filter(Boolean).join(', ');
+const checks = board?.checks;
+const checksOk = checks && [checks.drc, checks.erc, checks.parity].every((v) => v === 0);
+const checkLabel = checks
+  ? ['DRC', checks.drc, 'ERC', checks.erc, 'parity', checks.parity]
+      .reduce<string[]>((a, v, i, arr) => (i % 2 === 0 && arr[i + 1] !== null ? [...a, `${v} ${arr[i + 1]}`] : a), [])
+      .join(' · ')
+  : '';
+
+const FILES: Record<string, string> = {
+  'gerbers.zip': 'Gerber and Excellon drill files with a drill map, ready for a fab',
+  'kicad.zip': 'KiCad project: schematic, board and project libraries',
+  'bom.csv': 'Bill of materials grouped by value and footprint',
+  'schematic.pdf': 'Schematic exported by kicad-cli',
+  'model.glb': '3D model of the assembled board (binary glTF)',
+};
+const files = board ? Object.entries(board.files) : [];
+const glbSize = board?.files['model.glb'];
+
+const tabs = [
+  board && ['board', 'Board & BOM'],
+  board && ['layers', 'Layers'],
+  glbSize && ['model', '3D'],
+  d.figures.length && ['results', 'Results'],
+  ['notes', 'Design notes'],
+  d.revisions.length && ['revs', 'Revisions'],
+  files.length && ['files', 'Files'],
+].filter(Boolean) as [string, string][];
+
+const viewerData = board && {
+  w: board.width_mm, h: board.height_mm, roles: d.roles,
+  parts: board.parts.map((p) => [p.ref, p.value, p.footprint, p.side, ...p.box]),
+  top: asset('top.jpg'), bottom: asset('bottom.jpg'),
+};
+const layerData = layers.map((l, i) => ({
+  name: l.name, short: `L${i + 1}`, um: l.thickness_um, note: d.layerNotes[l.name] ?? '',
+  src: asset(`layers/${l.name.replace('.', '_')}.svg`),
+}));
+---
+<Base title={d.title} description={d.summary} image={board ? `p/${slug}/top.jpg` : undefined} nav="projects">
+  <div class="wrap">
+    <div class="crumbs"><a href={url('/')}>Projects</a> / {d.tags[0]}</div>
+    <div class="phead">
+      <div class="status">
+        {checks && <span class={`pill ${checksOk ? 'ok' : 'warn'}`}>{checkLabel} {checksOk ? 'errors' : 'violations'}</span>}
+        <span class="pill warn">{d.status}</span>
+        <span class="label">{d.rev && `Rev ${d.rev} · `}{board?.kicad_version && `KiCad ${board.kicad_version}`}</span>
+      </div>
+      <h1>{d.title}</h1>
+      {d.lede && <p class="lede">{d.lede}</p>}
+    </div>
+
+    <div class="titleblock" aria-label="Board summary">
+      {board && <div><span class="label">Board</span><b>{board.width_mm} × {board.height_mm}</b><small>mm{board.thickness_mm && `, ${board.thickness_mm} mm thick`}</small></div>}
+      {board && <div><span class="label">Stack-up</span><b>{layers.length} layers</b><small>{cuText}</small></div>}
+      {board && <div><span class="label">Parts</span><b>{board.parts.length}</b><small>{board.vias} vias, {board.nets} nets</small></div>}
+      {d.highlights.map((h) => <div><span class="label">{h.label}</span><b>{h.value}</b>{h.note && <small>{h.note}</small>}</div>)}
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Project sections">
+      {tabs.map(([id, label], i) => <button class="tab" role="tab" data-tab={id} aria-selected={String(i === 0)}>{label}</button>)}
+    </div>
+
+    {board && (
+      <section class="panel" data-panel="board">
+        <div class="viewer">
+          <div style="min-width:0">
+            <div class="vtools">
+              <div class="seg" role="group" aria-label="Board side">
+                <button data-side="F" aria-pressed="true">Top</button>
+                <button data-side="B" aria-pressed="false">Bottom</button>
+              </div>
+              <span class="label" id="selinfo">Click a part or a BOM line</span>
+            </div>
+            <div class="board" id="board" style={`aspect-ratio:${board.width_mm} / ${board.height_mm}`}>
+              <img id="boardimg" src={asset('top.jpg')} alt="Top side render" />
+            </div>
+            <p class="vnote">Rendered by <span class="mono">kicad-cli</span> from <span class="mono">{board.source}</span>. The bottom view is mirrored, as seen from below.</p>
+          </div>
+          <div class="bom">
+            <div class="bhead">
+              <label class="label" for="bomq">Bill of materials · <span id="bomcount"></span></label>
+              <input id="bomq" type="search" placeholder="Search value, part or reference" />
+            </div>
+            <ul id="bomlist"></ul>
+          </div>
+        </div>
+        <script type="application/json" id="viewer-data" set:html={JSON.stringify(viewerData)} />
+      </section>
+    )}
+
+    {board && (
+      <section class="panel" data-panel="layers" hidden>
+        <div class="layergrid">
+          <div style="min-width:0">
+            <div class="layerbar" id="layerbar" role="group" aria-label="Copper layer">
+              {layerData.map((l, i) => <button data-i={i} aria-pressed={String(i === 0)}>{l.short}</button>)}
+            </div>
+            <div class="layerview" id="layerview" aria-live="polite"></div>
+            <p class="vnote">Copper as plotted by <span class="mono">kicad-cli pcb export svg</span>, every layer seen from the top.</p>
+          </div>
+          <div class="stack" id="stack">
+            <span class="label">Stack-up, top to bottom</span>
+            {layerData.map((l, i) => (
+              <button data-i={i} class={i === 0 ? 'on' : ''}>
+                <span class="cu">{l.short}</span><span class="th">{l.um ? `${l.um} µm` : ''}</span><span>{l.note || l.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {d.layerFigure && (
+          <figure style="margin-top:32px">
+            <div class="frame"><img src={asset(d.layerFigure.src)} alt="All copper layers coloured by net" loading="lazy" /></div>
+            <figcaption>{d.layerFigure.caption}</figcaption>
+          </figure>
+        )}
+        <script type="application/json" id="layer-data" set:html={JSON.stringify(layerData)} />
+      </section>
+    )}
+
+    {glbSize && (
+      <section class="panel" data-panel="model" hidden>
+        <div class="model" id="model">
+          <button class="btn" id="loadmodel" data-src={asset('model.glb')}>Load 3D model ({fileSize(glbSize)})</button>
+        </div>
+        <p class="vnote">Drag to rotate, scroll or pinch to zoom. Exported with <span class="mono">kicad-cli pcb export glb</span>.</p>
+      </section>
+    )}
+
+    {d.figures.length > 0 && (
+      <section class="panel" data-panel="results" hidden>
+        <div class="figs">
+          {d.figures.map((f) => (
+            <figure>
+              <div class="frame"><img src={asset(f.src)} alt={f.alt} loading="lazy" /></div>
+              <figcaption>{f.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="panel" data-panel="notes" hidden={tabs[0][0] !== 'notes'}>
+      <div class="notes">
+        <div class="prose"><Content /></div>
+        {d.openItems.length > 0 && (
+          <aside class="aside">
+            <span class="label">Open items</span>
+            <ul>{d.openItems.map((o) => <li>{o}</li>)}</ul>
+          </aside>
+        )}
+      </div>
+    </section>
+
+    {d.revisions.length > 0 && (
+      <section class="panel" data-panel="revs" hidden>
+        <div class="revs">
+          {d.revisions.map((r) => (
+            <div class="rev"><span class="rv">{r.rev}</span><div><h3>{r.title}</h3><ul>{r.items.map((i) => <li>{i}</li>)}</ul></div></div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {files.length > 0 && (
+      <section class="panel" data-panel="files" hidden>
+        <div class="files">
+          {files.map(([name, size]) => (
+            <div class="file">
+              <div><span class="fn">{name}</span><small>{FILES[name] ?? ''} · {fileSize(size)}</small></div>
+              <a class="btn ghost" href={asset(name)} download>Download</a>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<script>
+  // Tabs
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.tab');
+  const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+  const listeners: Record<string, () => void> = {};
+  function openTab(id: string) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+    listeners[id]?.();
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    openTab(t.dataset.tab!);
+    history.replaceState(null, '', `#${t.dataset.tab}`);
+  }));
+
+  // Board viewer and BOM
+  type PartRow = [string, string, string, 'F' | 'B', number, number, number, number];
+  interface Group { val: string; fp: string; refs: string[]; role: string }
+  const vdEl = document.getElementById('viewer-data');
+  if (vdEl) {
+    const vd = JSON.parse(vdEl.textContent!) as { w: number; h: number; roles: Record<string, string>; parts: PartRow[]; top: string; bottom: string };
+    const nat = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
+    const map = new Map<string, Group>();
+    for (const p of vd.parts) {
+      const k = `${p[1]}|${p[2]}`;
+      if (!map.has(k)) map.set(k, { val: p[1], fp: p[2], refs: [], role: '' });
+      map.get(k)!.refs.push(p[0]);
+    }
+    const groups = [...map.values()].sort((a, b) => nat(a.refs.sort(nat)[0], b.refs.sort(nat)[0]));
+    groups.forEach((g) => (g.role = g.refs.map((r) => vd.roles[r]).find(Boolean) ?? ''));
+    const byRef = (r: string) => groups.find((g) => g.refs.includes(r))!;
+
+    let side: 'F' | 'B' = 'F';
+    let selected: Group | null = null;
+    const board = document.getElementById('board')!;
+    const img = document.getElementById('boardimg') as HTMLImageElement;
+    const info = document.getElementById('selinfo')!;
+    const sideBtns = document.querySelectorAll<HTMLButtonElement>('[data-side]');
+
+    function drawBoard() {
+      board.querySelectorAll('.fp').forEach((e) => e.remove());
+      img.src = side === 'F' ? vd.top : vd.bottom;
+      img.alt = side === 'F' ? 'Top side render' : 'Bottom side render, mirrored as seen from below';
+      sideBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+      for (const p of vd.parts) {
+        if (p[3] !== side) continue;
+        let [x, y, w, h] = [p[4], p[5], p[6], p[7]];
+        if (side === 'B') x = vd.w - x - w;
+        const b = document.createElement('button');
+        b.className = 'fp'; b.dataset.ref = p[0]; b.title = `${p[0]}  ${p[1]}`;
+        b.setAttribute('aria-label', `${p[0]} ${p[1]}`);
+        Object.assign(b.style, { left: `${(x / vd.w) * 100}%`, top: `${(y / vd.h) * 100}%`, width: `${(w / vd.w) * 100}%`, height: `${(h / vd.h) * 100}%` });
+        b.addEventListener('click', () => select(byRef(p[0])));
+        board.appendChild(b);
+      }
+      paint();
+    }
+    function select(g: Group) {
+      selected = selected === g ? null : g;
+      if (selected) {
+        const sides = vd.parts.filter((p) => selected!.refs.includes(p[0])).map((p) => p[3]);
+        if (!sides.includes(side)) { side = sides[0]; drawBoard(); return; }
+      }
+      paint();
+    }
+    function paint() {
+      const refs = selected?.refs ?? [];
+      board.querySelectorAll<HTMLElement>('.fp').forEach((e) => e.classList.toggle('on', refs.includes(e.dataset.ref!)));
+      document.querySelectorAll<HTMLElement>('#bomlist button').forEach((e) => e.classList.toggle('on', !!selected && e.dataset.k === selected.refs[0]));
+      if (!selected) { info.textContent = 'Click a part or a BOM line'; return; }
+      const s = [...new Set(vd.parts.filter((p) => refs.includes(p[0])).map((p) => (p[3] === 'F' ? 'top' : 'bottom')))].join(' + ');
+      info.textContent = `${selected.refs.join(', ')} · ${selected.val} · ${s}`;
+    }
+    function drawBom(q = '') {
+      const ul = document.getElementById('bomlist')!;
+      ul.replaceChildren();
+      const s = q.trim().toLowerCase();
+      const list = groups.filter((g) => !s || [g.val, g.fp, g.role, ...g.refs].join(' ').toLowerCase().includes(s));
+      document.getElementById('bomcount')!.textContent = `${list.length} lines, ${list.reduce((n, g) => n + g.refs.length, 0)} parts`;
+      for (const g of list) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.dataset.k = g.refs[0];
+        const qty = Object.assign(document.createElement('span'), { className: 'qty', textContent: `${g.refs.length}×` });
+        const val = Object.assign(document.createElement('span'), { className: 'val' });
+        val.append(Object.assign(document.createElement('b'), { textContent: g.val }),
+          Object.assign(document.createElement('span'), { className: 'role', textContent: ` · ${g.role || g.fp.replace(/_/g, ' ')}` }));
+        const refs = Object.assign(document.createElement('span'), { className: 'refs', textContent: g.refs.join(' ') });
+        b.append(qty, val, refs);
+        b.addEventListener('click', () => select(g));
+        li.append(b); ul.append(li);
+      }
+      paint();
+    }
+    sideBtns.forEach((b) => b.addEventListener('click', () => { side = b.dataset.side as 'F' | 'B'; drawBoard(); }));
+    document.getElementById('bomq')!.addEventListener('input', (e) => drawBom((e.target as HTMLInputElement).value));
+    drawBoard(); drawBom();
+  }
+
+  // Copper layers: fetch each SVG once and show it inline so the theme colours apply
+  const ldEl = document.getElementById('layer-data');
+  if (ldEl) {
+    const layers = JSON.parse(ldEl.textContent!) as { short: string; name: string; src: string }[];
+    const cache = new Map<number, string>();
+    const view = document.getElementById('layerview')!;
+    let current = -1;
+    async function show(i: number) {
+      current = i;
+      document.querySelectorAll<HTMLElement>('#layerbar button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+      document.querySelectorAll<HTMLElement>('#stack button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
+      if (!cache.has(i)) {
+        view.textContent = `Loading ${layers[i].short}…`;
+        const r = await fetch(layers[i].src);
+        cache.set(i, r.ok ? await r.text() : `<p>Could not load ${layers[i].name}.</p>`);
+      }
+      if (current === i) view.innerHTML = cache.get(i)!;
+    }
+    document.querySelectorAll<HTMLElement>('#layerbar button, #stack button').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.i))));
+    listeners.layers = () => { if (current < 0) show(0); };
+  }
+
+  // 3D model: load the viewer and the GLB only when asked
+  const loadBtn = document.getElementById('loadmodel') as HTMLButtonElement | null;
+  if (loadBtn) {
+    loadBtn.addEventListener('click', () => {
+      loadBtn.disabled = true; loadBtn.textContent = 'Loading…';
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
+      document.head.append(s);
+      const mv = document.createElement('model-viewer');
+      mv.setAttribute('src', loadBtn.dataset.src!);
+      mv.setAttribute('alt', '3D model of the board');
+      for (const a of ['camera-controls', 'auto-rotate', 'touch-action']) mv.setAttribute(a, a === 'touch-action' ? 'pan-y' : '');
+      mv.setAttribute('shadow-intensity', '0.8');
+      mv.setAttribute('camera-orbit', '25deg 60deg 60%');
+      document.getElementById('model')!.replaceChildren(mv);
+    });
+  }
+
+  function fromHash() {
+    const id = location.hash.slice(1);
+    if (id && [...tabs].some((t) => t.dataset.tab === id)) openTab(id);
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
