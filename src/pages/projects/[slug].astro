@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/paths';
 import { loadBoard, fileSize } from '../../lib/board';
+import { authorOf, licenseOf } from '../../lib/authors';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -15,6 +16,7 @@ const slug = entry.id;
 const board = loadBoard(slug);
 const { Content } = await render(entry);
 const asset = (f: string) => url(`p/${slug}/${f}`);
+const author = authorOf(entry);
 
 const layers = board?.copper_layers ?? [];
 const outer = layers.filter((l, i) => i === 0 || i === layers.length - 1).map((l) => l.thickness_um);
@@ -63,7 +65,9 @@ const layerData = layers.map((l, i) => ({
     <div class="phead">
       <div class="crumbs label">
         <a href={url('/#projects')}>← Projects</a>
+        <a href={url(`people/${author.id}/`)}>by {author.name}</a>
         <span class="muted">{d.tags.join(' · ')}</span>
+        <span class="muted">{licenseOf(entry)}</span>
         <span class="muted">{d.rev && `Rev ${d.rev} · `}{board?.kicad_version && `KiCad ${board.kicad_version}`}</span>
       </div>
       <div class="status">

@@ -21,6 +21,15 @@ const projects = defineCollection({
     figures: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string() })).default([]),
     revisions: z.array(z.object({ rev: z.string(), title: z.string(), items: z.array(z.string()) })).default([]),
     openItems: z.array(z.string()).default([]),
+    // Who made it. Projects without an author belong to the site owner (src/site.config.ts).
+    author: z
+      .object({
+        name: z.string(),
+        github: z.string().regex(/^[A-Za-z0-9-]+$/, 'GitHub user name only, no URL').optional(),
+        url: z.string().url().optional(),
+      })
+      .optional(),
+    license: z.string().optional(),
   }),
 });
 

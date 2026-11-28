@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content } from '../../CONTRIBUTING.md';
+import { site } from '../site.config';
+---
+<Base title="Add a board" nav="contribute" description={`How to add your KiCad board to ${site.name} with a pull request.`}>
+  <section class="wrap phead" style="padding-top:48px">
+    <span class="label muted">Contribute</span>
+    <h1 class="big">Add your board</h1>
+    <p class="lede">Every board arrives as a pull request with its KiCad files. The site makes the renders, the layers, the 3D model, the checks and the fab files from them.</p>
+    <div><a class="btn" href={`${site.repo}/fork`}>Fork the repository</a></div>
+  </section>
+  <div class="wrap">
+    <div class="prose guide"><Content /></div>
+  </div>
+</Base>

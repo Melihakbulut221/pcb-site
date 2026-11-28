@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/paths';
+import { authorOf, type Author } from '../../lib/authors';
+
+const projects = await getCollection('projects');
+const people = new Map<string, Author & { n: number; tags: Set<string>; last: Date }>();
+for (const p of projects) {
+  const a = authorOf(p);
+  const e = people.get(a.id) ?? { ...a, n: 0, tags: new Set<string>(), last: p.data.date };
+  e.n += 1; p.data.tags.forEach((t) => e.tags.add(t));
+  if (p.data.date > e.last) e.last = p.data.date;
+  people.set(a.id, e);
+}
+const list = [...people.values()].sort((a, b) => b.n - a.n || +b.last - +a.last);
+---
+<Base title="People" nav="people">
+  <section class="wrap phead" style="padding-top:48px">
+    <span class="label muted">People</span>
+    <h1 class="big">The makers</h1>
+    <p class="lede">Everyone who has a board on the site. Add yours and your name shows up here.</p>
+  </section>
+  <div class="wrap">
+    <div class="rows people">
+      <div class="rowh label"><span>Name</span><span>Boards</span><span>Topics</span><span>GitHub</span></div>
+      {list.map((a) => (
+        <a class="row" href={url(`people/${a.id}/`)}>
+          <span class="uc">{a.name}</span><span>{a.n}</span><span class="muted">{[...a.tags].join(' · ')}</span>
+          <span class="mono">{a.github ? `@${a.github}` : ''}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

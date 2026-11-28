@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectFeature from '../../components/ProjectFeature.astro';
+import { url } from '../../lib/paths';
+import { authorOf } from '../../lib/authors';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => +b.data.date - +a.data.date);
+  const byId = new Map<string, typeof projects>();
+  for (const p of projects) byId.set(authorOf(p).id, [...(byId.get(authorOf(p).id) ?? []), p]);
+  return [...byId].map(([id, list]) => ({ params: { id }, props: { list } }));
+}
+const { list } = Astro.props;
+const a = authorOf(list[0]);
+---
+<Base title={a.name} nav="people">
+  <section class="wrap phead" style="padding-top:48px">
+    <div class="crumbs label"><a href={url('people/')}>← People</a></div>
+    <h1 class="big">{a.name}</h1>
+    <div class="crumbs label">
+      <span>{list.length} {list.length === 1 ? 'board' : 'boards'}</span>
+      {a.github && <a href={`https://github.com/${a.github}`}>GitHub @{a.github}</a>}
+      {a.url && <a href={a.url}>{new URL(a.url).hostname}</a>}
+    </div>
+  </section>
+  <div style="border-top:1px solid var(--ink)">
+    {list.map((p) => <ProjectFeature p={p} />)}
+  </div>
+</Base>

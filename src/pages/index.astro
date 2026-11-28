@@ -1,43 +1,42 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import ProjectFeature from '../components/ProjectFeature.astro';
 import { site } from '../site.config';
 import { url } from '../lib/paths';
-import { loadBoard } from '../lib/board';
+import { hasLoop } from '../lib/board';
+import { authorOf } from '../lib/authors';
 
 const projects = (await getCollection('projects')).sort((a, b) => +b.data.date - +a.data.date);
-const cards = projects.map((p) => {
-  const board = loadBoard(p.id);
-  const cover = p.data.cover ? `p/${p.id}/${p.data.cover}` : board ? `p/${p.id}/top.jpg` : null;
-  const spec = board
-    ? [`${board.width_mm} × ${board.height_mm} mm, ${board.copper_layers.length} layers`, `${board.parts.length} parts, ${board.vias} vias`]
-    : [];
-  return { p, board, cover, spec };
-});
 const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
-const latest = cards[0];
-const [first, ...rest] = site.name.split(' ');
-const kicad = latest?.board?.kicad_version?.split('.').slice(0, 1).join('');
+const people = new Set(projects.map((p) => authorOf(p).id));
+// every board that has a turning-board video plays behind the site name, newest first
+const loops = projects.filter((p) => hasLoop(p.id)).map((p) => ({
+  src: url(`p/${p.id}/loop.mp4`), poster: url(`p/${p.id}/loop.jpg`), title: p.data.title, href: url(`projects/${p.id}/`),
+}));
+const latest = projects[0];
 const steps = [
-  ['01', 'KiCad folder', 'One folder per project with the board, the schematic and a short project.md.', 'You'],
-  ['02', 'Export', 'Runs DRC and ERC, renders both sides, plots every copper layer, writes Gerbers, BOM, PDF and a 3D model.', 'kicad-cli'],
-  ['03', 'Build', 'Turns each folder into a page with the board viewer, layers, results and files.', 'Astro'],
-  ['04', 'Publish', 'One command runs steps 02 and 03 and puts the site on GitHub Pages.', 'tools/deploy.sh'],
+  ['01', 'Fork and add a folder', 'Fork the repository and add projects/<your-board>/ with the KiCad project and a short project.md.', 'GitHub'],
+  ['02', 'Check it', 'tools/check_project.py checks the folder; the KiCad export runs DRC, ERC and the schematic parity.', 'kicad-cli'],
+  ['03', 'Open a pull request', 'The board is reviewed and the export builds the renders, layers, 3D model and fab files.', 'Pull request'],
+  ['04', 'Published', 'After the merge one command builds the site and puts it on GitHub Pages, with your name on the page.', 'tools/deploy.sh'],
 ];
 ---
-<Base nav="projects" image={latest?.cover ?? undefined}>
-  <section class="wrap hero">
-    <h1 class="mega" aria-label={site.name}>
-      <span>{first}</span>
-      {latest?.cover && <span class="inlay" aria-hidden="true"><img src={url(latest.cover)} alt="" /></span>}
-      {rest.length > 0 && <span>{rest.join(' ')}</span>}
-    </h1>
+<Base nav="projects" image={latest ? `p/${latest.id}/top.jpg` : undefined} overlay={loops.length > 0}>
+  <section class={`hero wrap${loops.length ? ' has-video' : ''}`}>
+    {loops.length > 0 && (
+      <div class="herobg" aria-hidden="true">
+        <video id="herovid" src={loops[0].src} poster={loops[0].poster} muted playsinline loop={loops.length === 1} preload="auto"></video>
+        <script type="application/json" id="loops" set:html={JSON.stringify(loops)} />
+      </div>
+    )}
+    <h1 class="mega">{site.name}</h1>
     <div class="herofoot">
-      {latest ? (
-        <a href={url(`projects/${latest.p.id}/`)}><span class="muted">Latest board</span><br />{latest.p.data.title}</a>
-      ) : <span />}
+      {loops.length > 0
+        ? <a id="nowplaying" href={loops[0].href}><span class="dim">On screen</span><br /><span id="nowtitle">{loops[0].title}</span></a>
+        : <span />}
       <p>{site.intro}</p>
-      <span>{projects.length} {projects.length === 1 ? 'project' : 'projects'}{kicad && ` · KiCad ${kicad}`}</span>
+      <span>{projects.length} {projects.length === 1 ? 'board' : 'boards'} · {people.size} {people.size === 1 ? 'maker' : 'makers'}<br /><a href={url('contribute/')}>Add yours →</a></span>
     </div>
   </section>
 
@@ -50,38 +49,12 @@ const steps = [
       </div>
     )}
     <div id="cards">
-      {cards.map(({ p, board, cover, spec }) => (
-        <article class="feature card" data-tags={p.data.tags.join('|')}>
-          <a class="fimg" href={url(`projects/${p.id}/`)} aria-label={p.data.title}>
-            {cover && <img src={url(cover)} alt={`${p.data.title}, board render`} loading="lazy" />}
-          </a>
-          <div class="finfo">
-            <div class="fbar">
-              <span class="label">{p.data.date.getFullYear()}</span>
-              {p.data.rev && <span class="label muted">Rev {p.data.rev}</span>}
-              <span class="label muted">{p.data.tags.join(' · ')}</span>
-              <a class="label" href={url(`projects/${p.id}/`)}>View project →</a>
-            </div>
-            <h3><a href={url(`projects/${p.id}/`)} style="text-decoration:none">{p.data.title}</a></h3>
-            <div class="fspec">
-              {spec.map((s) => <span>{s}</span>)}
-              <span class="muted">{p.data.status}</span>
-              <p style="margin-top:12px">{p.data.summary}</p>
-            </div>
-            <div class="boxes">
-              <a href={url(`projects/${p.id}/#board`)}>Open board viewer</a>
-              {board?.files['gerbers.zip']
-                ? <a href={url(`p/${p.id}/gerbers.zip`)} download>Download Gerbers</a>
-                : <a href={url(`projects/${p.id}/#notes`)}>Read design notes</a>}
-            </div>
-          </div>
-        </article>
-      ))}
+      {projects.map((p) => <ProjectFeature p={p} />)}
     </div>
   </section>
 
   <section id="process" style="margin-top:72px">
-    <div class="shead"><h2>Process</h2></div>
+    <div class="shead"><h2>Add a board</h2></div>
     <div class="wash wrap" style="padding-bottom:40px">
       <div class="rows steps">
         <div class="rowh label"><span>Step</span><span>What</span><span>Details</span><span>Tool</span></div>
@@ -89,6 +62,7 @@ const steps = [
           <div class="row"><span>{n}</span><span class="uc">{t}</span><p>{d}</p><span class="mono">{tool}</span></div>
         ))}
       </div>
+      <div style="padding-top:28px"><a class="btn" href={url('contribute/')}>Read the contribution guide</a></div>
     </div>
   </section>
 </Base>
@@ -104,4 +78,23 @@ const steps = [
       });
     }),
   );
+
+  // Background videos: play the boards one after another; a still picture when motion is reduced.
+  const vid = document.getElementById('herovid') as HTMLVideoElement | null;
+  const data = document.getElementById('loops');
+  if (vid && data) {
+    const loops = JSON.parse(data.textContent!) as { src: string; poster: string; title: string; href: string }[];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let i = 0;
+    const play = () => { if (!still.matches) vid.play().catch(() => {}); };
+    vid.addEventListener('ended', () => {
+      i = (i + 1) % loops.length;
+      vid.src = loops[i].src; vid.poster = loops[i].poster;
+      (document.getElementById('nowplaying') as HTMLAnchorElement).href = loops[i].href;
+      document.getElementById('nowtitle')!.textContent = loops[i].title;
+      play();
+    });
+    still.addEventListener('change', () => (still.matches ? vid.pause() : play()));
+    play();
+  }
 </script>

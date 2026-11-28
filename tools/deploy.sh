@@ -10,6 +10,7 @@
 #   KICAD_CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 #   PYTHON=/path/to/python3-with-Pillow
 #   PATH=/path/to/node/bin:$PATH
+#   PUPPETEER_DIR=/path/with/node_modules/puppeteer-core   CHROME=/path/to/chrome   FFMPEG=/path/to/ffmpeg
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -41,6 +42,14 @@ if [ "${SKIP_EXPORT:-0}" != 1 ]; then
   "${PYTHON:-python3}" tools/export_kicad.py
 fi
 [ -d public/p ] || { echo "public/p/ is missing: run the export first" >&2; exit 1; }
+
+# Turning-board videos for the home page (optional: needs puppeteer-core, Chrome and ffmpeg)
+if [ -n "${PUPPETEER_DIR:-}" ] && [ -n "${CHROME:-}" ]; then
+  echo "== Board videos"
+  node tools/make_loop.mjs
+else
+  echo "== Board videos skipped (set PUPPETEER_DIR and CHROME to make them)"
+fi
 
 echo "== Building for $SITE_URL$SITE_BASE"
 [ -d node_modules ] || npm ci

@@ -1,13 +1,15 @@
-// Everything personal about the site lives here.
+// Everything about the site as a whole lives here.
 export const site = {
   name: 'Copper Notes',
-  author: 'Melih Akbulut',
-  tagline: 'Boards and chips you can open in the browser',
+  tagline: 'Open circuit boards, straight from the design files',
   intro:
-    'Each project page comes straight from the design files: the board in 3D, every copper layer, the BOM, simulation results and the fabrication files.',
-  license: 'Designs under CERN-OHL-S-2.0 unless noted.',
+    'A hub for KiCad projects. Each page comes straight from the design files: the board in 3D, every copper layer, the BOM, results and the fabrication files. Anyone can add a board with a pull request.',
+  // Projects whose project.md has no author belong to the owner.
+  owner: { name: 'Melih Akbulut', github: 'Melihakbulut221' },
+  repo: 'https://github.com/Melihakbulut221/pcb-site',
+  defaultLicense: 'CERN-OHL-S-2.0',
   links: {
-    github: 'https://github.com/Melihakbulut221',
-    linkedin: '', // paste your LinkedIn profile URL here
+    github: 'https://github.com/Melihakbulut221/pcb-site',
+    linkedin: '', // paste a LinkedIn profile URL here
   },
 };

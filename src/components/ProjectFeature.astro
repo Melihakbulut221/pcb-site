@@ -1,0 +1,42 @@
+---
+// One project as a wide row: board picture left, facts right, two framed boxes at the bottom.
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/paths';
+import { loadBoard } from '../lib/board';
+import { authorOf } from '../lib/authors';
+
+interface Props { p: CollectionEntry<'projects'> }
+const { p } = Astro.props;
+const board = loadBoard(p.id);
+const cover = p.data.cover ? `p/${p.id}/${p.data.cover}` : board ? `p/${p.id}/top.jpg` : null;
+const spec = board
+  ? [`${board.width_mm} × ${board.height_mm} mm, ${board.copper_layers.length} layers`, `${board.parts.length} parts, ${board.vias} vias`]
+  : [];
+const author = authorOf(p);
+const page = url(`projects/${p.id}/`);
+---
+<article class="feature card" data-tags={p.data.tags.join('|')}>
+  <a class="fimg" href={page} aria-label={p.data.title}>
+    {cover && <img src={url(cover)} alt={`${p.data.title}, board render`} loading="lazy" />}
+  </a>
+  <div class="finfo">
+    <div class="fbar">
+      <span class="label">{p.data.date.getFullYear()}</span>
+      <a class="label byline" href={url(`people/${author.id}/`)}>by {author.name}</a>
+      <span class="label muted">{p.data.tags.join(' · ')}</span>
+      <a class="label" href={page}>View project →</a>
+    </div>
+    <h3><a href={page} style="text-decoration:none">{p.data.title}</a></h3>
+    <div class="fspec">
+      {spec.map((s) => <span>{s}</span>)}
+      <span class="muted">{p.data.rev && `Rev ${p.data.rev} · `}{p.data.status}</span>
+      <p style="margin-top:12px">{p.data.summary}</p>
+    </div>
+    <div class="boxes">
+      <a href={`${page}#board`}>Open board viewer</a>
+      {board?.files['gerbers.zip']
+        ? <a href={url(`p/${p.id}/gerbers.zip`)} download>Download Gerbers</a>
+        : <a href={`${page}#notes`}>Read design notes</a>}
+    </div>
+  </div>
+</article>

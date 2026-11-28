@@ -6,6 +6,10 @@ tags: [Power, SI/PI]
 status: "Simulated, not built"
 rev: "v3"
 date: 2026-11-26
+author:
+  name: "Melih Akbulut"
+  github: "Melihakbulut221"
+license: "CERN-OHL-S-2.0"
 highlights:
   - { label: "Switching", value: "600 kHz", note: "hard-switched half-bridge" }
   - { label: "Efficiency", value: "89.8 %", note: "48 V, 40 A, simulated" }

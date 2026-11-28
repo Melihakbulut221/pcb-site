@@ -20,3 +20,8 @@ export function fileSize(bytes: number): string {
   if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1e3))} kB`;
 }
+
+/** loop.mp4 written by tools/make_loop.mjs: the board turning once. */
+export function hasLoop(slug: string): boolean {
+  return fs.existsSync(path.join(process.cwd(), 'public', 'p', slug, 'loop.mp4'));
+}
