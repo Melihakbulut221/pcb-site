@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Add a board · Copper Notes</title><meta name="description" content="How to add your KiCad board to Copper Notes with a pull request."><link rel="canonical" href="https://melihakbulut221.github.io/pcb-site/contribute/"><meta property="og:type" content="website"><meta property="og:title" content="Add a board"><meta property="og:description" content="How to add your KiCad board to Copper Notes with a pull request."><meta property="og:url" content="https://melihakbulut221.github.io/pcb-site/contribute/"><meta name="twitter:card" content="summary"><link rel="icon" href="/pcb-site/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=IBM+Plex+Mono:wght@400&display=swap"><link rel="stylesheet" href="/pcb-site/_astro/Base.UmlCIlNn.css"></head><body><header class="site"><div class="wrap"><a class="brand" href="/pcb-site/"><i aria-hidden="true"></i>Copper Notes</a><nav class="top" aria-label="Main"><a href="/pcb-site/#projects">Projects</a><a href="/pcb-site/people/">People</a><a href="/pcb-site/contribute/" aria-current="page">Contribute</a><a href="/pcb-site/about/">About</a></nav></div></header><main><section class="wrap phead" style="padding-top:48px"><span class="label muted">Contribute</span><h1 class="big">Add your board</h1><p class="lede">Every board arrives as a pull request with its KiCad files. The site makes the renders, the layers, the 3D model, the checks and the fab files from them.</p><div><a class="btn" href="https://github.com/Melihakbulut221/pcb-site/fork">Fork the repository</a></div></section><div class="wrap"><div class="prose guide"><h2 id="what-you-need">What you need</h2>
+<ul>
+<li>A board designed in <strong>KiCad 8 or newer</strong> that you made yourself, or have the right to share.</li>
+<li>A <strong>GitHub account</strong>. Boards arrive as pull requests; nothing is uploaded through the site.</li>
+<li>An open hardware license for the files. If you name none, the site uses <strong>CERN-OHL-S-2.0</strong>.</li>
+</ul>
+<h2 id="1-fork-and-add-a-folder">1. Fork and add a folder</h2>
+<p>Fork <a href="https://github.com/Melihakbulut221/pcb-site">the repository</a> and add one folder for your board.
+The folder name becomes the address of the page, so use lowercase words and dashes:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>projects/</span></span>
+<span class="line"><span>  my-usb-c-hub/</span></span>
+<span class="line"><span>    kicad/          the .kicad_pcb, the .kicad_sch with the same name, the .kicad_pro,</span></span>
+<span class="line"><span>                    and project libraries (*.pretty, *.kicad_sym, fp-lib-table, sym-lib-table)</span></span>
+<span class="line"><span>    media/          optional: plots, photos, scope shots (PNG or JPG)</span></span>
+<span class="line"><span>    project.md      a short text about the board</span></span></code></pre>
+<p>Put exactly one <code>.kicad_pcb</code> in <code>kicad/</code>. Leave out backups, <code>*.kicad_prl</code>, Gerbers and other
+generated files: the site makes those itself.</p>
+<h2 id="2-write-projectmd">2. Write project.md</h2>
+<p>Copy the <a href="https://github.com/Melihakbulut221/pcb-site/blob/main/projects/vrm-48v-1v/project.md">example</a>
+and change it. The fields at the top:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="color:#B392F0">---</span></span>
+<span class="line"><span style="color:#85E89D">title</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"USB-C hub, 4 ports"</span></span>
+<span class="line"><span style="color:#85E89D">summary</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"One sentence for the project list."</span></span>
+<span class="line"><span style="color:#85E89D">tags</span><span style="color:#E1E4E8">: [</span><span style="color:#9ECBFF">USB</span><span style="color:#E1E4E8">, </span><span style="color:#9ECBFF">Power</span><span style="color:#E1E4E8">]</span></span>
+<span class="line"><span style="color:#85E89D">status</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Built and tested"</span><span style="color:#6A737D">           # be honest: "Simulated, not built" is fine</span></span>
+<span class="line"><span style="color:#85E89D">date</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">2026-12-01</span></span>
+<span class="line"><span style="color:#85E89D">author</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"Your Name"</span></span>
+<span class="line"><span style="color:#85E89D">  github</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"your-github-name"</span><span style="color:#6A737D">         # links your page on the site</span></span>
+<span class="line"><span style="color:#85E89D">  url</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"https://your.site"</span><span style="color:#6A737D">           # optional</span></span>
+<span class="line"><span style="color:#85E89D">license</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"CERN-OHL-P-2.0"</span><span style="color:#6A737D">            # optional</span></span>
+<span class="line"><span style="color:#B392F0">---</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">Write about the design below the line</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">why it exists, what was hard, what you would change.</span></span></code></pre>
+<p>Optional fields (<code>highlights</code>, <code>roles</code>, <code>layerNotes</code>, <code>figures</code>, <code>revisions</code>, <code>openItems</code>) fill the
+results, layer and revision tabs. The example shows all of them.</p>
+<p>Board size, layer count, parts, vias, nets and the DRC, ERC and parity results are read from your
+KiCad files. Do not type them.</p>
+<h2 id="3-check-it">3. Check it</h2>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">python3</span><span style="color:#9ECBFF"> tools/check_project.py</span><span style="color:#9ECBFF"> projects/my-usb-c-hub</span></span></code></pre>
+<p>The script checks the folder layout, the fields in <code>project.md</code> and the file sizes. If KiCad is
+installed, add <code>--export</code> to run the same export the site uses and see the DRC and ERC counts.
+Violations do not block a board, but the page shows them.</p>
+<h2 id="4-open-a-pull-request">4. Open a pull request</h2>
+<p>Open a pull request with only your folder in it. A maintainer reviews it, runs the export and
+merges it. The site is then rebuilt and your board gets its page, with your name on it and on the
+<a href="https://melihakbulut221.github.io/pcb-site/people/">people</a> list.</p>
+<p>To change your board later, open another pull request that edits your folder.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>Your own work, or work you may share. Credit others in <code>project.md</code>.</li>
+<li>No more than <strong>25 MB</strong> per project and <strong>10 MB</strong> per file.</li>
+<li>No personal data in the files (addresses, phone numbers) unless you want it public.</li>
+<li>Boards may be removed at their author’s request.</li>
+</ul>
+</div></div></main><footer class="site"><div class="wrap"><span>Designs belong to their authors</span><span>Each project states its license; CERN-OHL-S-2.0 unless noted</span><span><a href="/pcb-site/contribute/">Add a board</a><a href="https://github.com/Melihakbulut221/pcb-site">GitHub</a></span></div></footer></body></html>
