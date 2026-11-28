@@ -9,47 +9,86 @@ const projects = (await getCollection('projects')).sort((a, b) => +b.data.date -
 const cards = projects.map((p) => {
   const board = loadBoard(p.id);
   const cover = p.data.cover ? `p/${p.id}/${p.data.cover}` : board ? `p/${p.id}/top.jpg` : null;
-  const facts = board ? [`${board.copper_layers.length} layers`, ...(p.data.rev ? [`rev ${p.data.rev}`] : [])] : [];
-  return { p, cover, facts };
+  const spec = board
+    ? [`${board.width_mm} × ${board.height_mm} mm, ${board.copper_layers.length} layers`, `${board.parts.length} parts, ${board.vias} vias`]
+    : [];
+  return { p, board, cover, spec };
 });
 const tags = [...new Set(projects.flatMap((p) => p.data.tags))];
+const latest = cards[0];
+const [first, ...rest] = site.name.split(' ');
+const kicad = latest?.board?.kicad_version?.split('.').slice(0, 1).join('');
+const steps = [
+  ['01', 'KiCad folder', 'One folder per project with the board, the schematic and a short project.md.', 'You'],
+  ['02', 'Export', 'Runs DRC and ERC, renders both sides, plots every copper layer, writes Gerbers, BOM, PDF and a 3D model.', 'kicad-cli'],
+  ['03', 'Build', 'Turns each folder into a page with the board viewer, layers, results and files.', 'Astro'],
+  ['04', 'Publish', 'One command runs steps 02 and 03 and puts the site on GitHub Pages.', 'tools/deploy.sh'],
+];
 ---
-<Base nav="projects" image={cards[0]?.cover ?? undefined}>
+<Base nav="projects" image={latest?.cover ?? undefined}>
   <section class="wrap hero">
-    <span class="label">Power electronics · SI/PI · Silicon</span>
-    <h1>{site.tagline}</h1>
-    <p class="lede">{site.intro}</p>
+    <h1 class="mega" aria-label={site.name}>
+      <span>{first}</span>
+      {latest?.cover && <span class="inlay" aria-hidden="true"><img src={url(latest.cover)} alt="" /></span>}
+      {rest.length > 0 && <span>{rest.join(' ')}</span>}
+    </h1>
+    <div class="herofoot">
+      {latest ? (
+        <a href={url(`projects/${latest.p.id}/`)}><span class="muted">Latest board</span><br />{latest.p.data.title}</a>
+      ) : <span />}
+      <p>{site.intro}</p>
+      <span>{projects.length} {projects.length === 1 ? 'project' : 'projects'}{kicad && ` · KiCad ${kicad}`}</span>
+    </div>
   </section>
-  <section class="wrap">
+
+  <section id="projects">
+    <div class="shead"><h2>Projects</h2></div>
     {tags.length > 1 && (
-      <div class="filters" role="group" aria-label="Filter projects">
+      <div class="filters wrap" role="group" aria-label="Filter projects">
         <button class="chip" data-f="" aria-pressed="true">All</button>
         {tags.map((t) => <button class="chip" data-f={t} aria-pressed="false">{t}</button>)}
       </div>
     )}
-    <div class="grid" id="cards">
-      {cards.map(({ p, cover, facts }) => (
-        <a class="card" href={url(`projects/${p.id}/`)} data-tags={p.data.tags.join('|')}>
-          <div class="thumb">{cover && <img src={url(cover)} alt={`${p.data.title}, board render`} loading="lazy" />}</div>
-          <div class="body">
-            <div class="meta">
-              {p.data.tags.map((t) => <span class="tag">{t}</span>)}
-              {facts.map((f) => <span class="tag gray">{f}</span>)}
+    <div id="cards">
+      {cards.map(({ p, board, cover, spec }) => (
+        <article class="feature card" data-tags={p.data.tags.join('|')}>
+          <a class="fimg" href={url(`projects/${p.id}/`)} aria-label={p.data.title}>
+            {cover && <img src={url(cover)} alt={`${p.data.title}, board render`} loading="lazy" />}
+          </a>
+          <div class="finfo">
+            <div class="fbar">
+              <span class="label">{p.data.date.getFullYear()}</span>
+              {p.data.rev && <span class="label muted">Rev {p.data.rev}</span>}
+              <span class="label muted">{p.data.tags.join(' · ')}</span>
+              <a class="label" href={url(`projects/${p.id}/`)}>View project →</a>
             </div>
-            <h3>{p.data.title}</h3>
-            <p>{p.data.summary}</p>
+            <h3><a href={url(`projects/${p.id}/`)} style="text-decoration:none">{p.data.title}</a></h3>
+            <div class="fspec">
+              {spec.map((s) => <span>{s}</span>)}
+              <span class="muted">{p.data.status}</span>
+              <p style="margin-top:12px">{p.data.summary}</p>
+            </div>
+            <div class="boxes">
+              <a href={url(`projects/${p.id}/#board`)}>Open board viewer</a>
+              {board?.files['gerbers.zip']
+                ? <a href={url(`p/${p.id}/gerbers.zip`)} download>Download Gerbers</a>
+                : <a href={url(`projects/${p.id}/#notes`)}>Read design notes</a>}
+            </div>
           </div>
-        </a>
+        </article>
       ))}
     </div>
   </section>
-  <section class="wrap pipeline">
-    <span class="label">How a board gets onto this site</span>
-    <div class="steps">
-      <div class="step"><b>1 · KiCad folder</b><p>One folder per project with the board, schematic and a short <span class="mono">project.md</span>.</p></div>
-      <div class="step"><b>2 · Export</b><p><span class="mono">kicad-cli</span> runs DRC and ERC, renders both sides, plots every copper layer and writes Gerbers, BOM, PDF and a 3D model.</p></div>
-      <div class="step"><b>3 · Build</b><p>Astro turns each folder into a page with the board viewer, layers, results and files.</p></div>
-      <div class="step"><b>4 · Publish</b><p>GitHub Actions does steps 2 to 4 on every push and deploys to GitHub Pages.</p></div>
+
+  <section id="process" style="margin-top:72px">
+    <div class="shead"><h2>Process</h2></div>
+    <div class="wash wrap" style="padding-bottom:40px">
+      <div class="rows steps">
+        <div class="rowh label"><span>Step</span><span>What</span><span>Details</span><span>Tool</span></div>
+        {steps.map(([n, t, d, tool]) => (
+          <div class="row"><span>{n}</span><span class="uc">{t}</span><p>{d}</p><span class="mono">{tool}</span></div>
+        ))}
+      </div>
     </div>
   </section>
 </Base>

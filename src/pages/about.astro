@@ -3,9 +3,9 @@ import Base from '../layouts/Base.astro';
 import { site } from '../site.config';
 ---
 <Base title="About" nav="about">
-  <section class="wrap hero">
-    <span class="label">About</span>
-    <h1>{site.author}</h1>
+  <section class="wrap phead" style="padding-top:48px">
+    <span class="label muted">About</span>
+    <h1 style="font-size:clamp(52px,10vw,180px);letter-spacing:-.06em;line-height:.84">{site.author}</h1>
     <p class="lede">Signal and power integrity engineer. I design boards in KiCad, simulate them in ngspice, check power integrity with KiPI and take small chips from RTL to GDS on SKY130.</p>
     <p>Every page on this site is generated from the design files themselves, so what you see is what would go to the fab.</p>
   </section>

@@ -60,12 +60,15 @@ const layerData = layers.map((l, i) => ({
 ---
 <Base title={d.title} description={d.summary} image={board ? `p/${slug}/top.jpg` : undefined} nav="projects">
   <div class="wrap">
-    <div class="crumbs"><a href={url('/')}>Projects</a> / {d.tags[0]}</div>
     <div class="phead">
+      <div class="crumbs label">
+        <a href={url('/#projects')}>← Projects</a>
+        <span class="muted">{d.tags.join(' · ')}</span>
+        <span class="muted">{d.rev && `Rev ${d.rev} · `}{board?.kicad_version && `KiCad ${board.kicad_version}`}</span>
+      </div>
       <div class="status">
         {checks && <span class={`pill ${checksOk ? 'ok' : 'warn'}`}>{checkLabel} {checksOk ? 'errors' : 'violations'}</span>}
         <span class="pill warn">{d.status}</span>
-        <span class="label">{d.rev && `Rev ${d.rev} · `}{board?.kicad_version && `KiCad ${board.kicad_version}`}</span>
       </div>
       <h1>{d.title}</h1>
       {d.lede && <p class="lede">{d.lede}</p>}
@@ -91,7 +94,7 @@ const layerData = layers.map((l, i) => ({
                 <button data-side="F" aria-pressed="true">Top</button>
                 <button data-side="B" aria-pressed="false">Bottom</button>
               </div>
-              <span class="label" id="selinfo">Click a part or a BOM line</span>
+              <span class="label muted" id="selinfo">Click a part or a BOM line</span>
             </div>
             <div class="board" id="board" style={`aspect-ratio:${board.width_mm} / ${board.height_mm}`}>
               <img id="boardimg" src={asset('top.jpg')} alt="Top side render" />
@@ -188,7 +191,9 @@ const layerData = layers.map((l, i) => ({
         <div class="files">
           {files.map(([name, size]) => (
             <div class="file">
-              <div><span class="fn">{name}</span><small>{FILES[name] ?? ''} · {fileSize(size)}</small></div>
+              <span class="fn">{name}</span>
+              <span class="desc">{FILES[name] ?? ''}</span>
+              <span class="sz">{fileSize(size)}</span>
               <a class="btn ghost" href={asset(name)} download>Download</a>
             </div>
           ))}
